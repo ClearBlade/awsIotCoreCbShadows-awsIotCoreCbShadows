@@ -17,23 +17,23 @@
         "CodeServices": [
             {
                 "Level": 1,
-                "Name": "c1779210573786_install"
+                "Name": "awsIotCoreCbShadows_install"
             },
             {
                 "Level": 1,
-                "Name": "c1779210573786_setup"
+                "Name": "awsIotCoreCbShadows_setup"
             },
             {
                 "Level": 1,
-                "Name": "c1779210573786_teardown"
+                "Name": "awsIotCoreCbShadows_teardown"
             },
             {
                 "Level": 1,
-                "Name": "c1779210573786_uninstall"
+                "Name": "awsIotCoreCbShadows_uninstall"
             },
             {
                 "Level": 1,
-                "Name": "c1779210573786_update"
+                "Name": "awsIotCoreCbShadows_update"
             }
         ],
         "Collections": [],

@@ -13,7 +13,7 @@
  * @param {CbServer.Resp} resp
  */
 
-function c1779210573786_teardown(req, resp) {
+function awsIotCoreCbShadows_teardown(req, resp) {
   const params = req.params;
   //component teardown behavior here. Undo any setup done in the setup service
   resp.success('Success');

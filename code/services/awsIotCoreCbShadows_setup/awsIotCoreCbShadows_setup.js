@@ -13,7 +13,7 @@
  * @param {CbServer.Resp} resp
  */
 
-function c1779210573786_setup(req, resp) {
+function awsIotCoreCbShadows_setup(req, resp) {
   const params = req.params;
   //component setup behavior here initialize any external databases, bucket sets, etc.
   resp.success('Success');
