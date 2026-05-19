@@ -1,6 +1,6 @@
 /**
  * Type: Micro Service
- * Description: Enable action service for enabling the IA entities 
+ * Description: Install action service for installing the IA entities 
  * Runs as: IA User
  * @param {CbServer.BasicReq} req
  * @param {string} req.systemKey
@@ -12,11 +12,11 @@
  * @param {CbServer.Resp} resp
  */
 
-function {{component_prefix}}_enable(req, resp) {
+function c1779210573786_install(req, resp) {
   /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
   const params = req.params;
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
-  //component enable behavior here. Enable the component resources
+  //component install behavior here. Initialize an instance of the component for use
   resp.success('Success');
 }
