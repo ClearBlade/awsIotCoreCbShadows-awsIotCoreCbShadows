@@ -16,5 +16,5 @@
 function awsIotCoreCbShadows_teardown(req, resp) {
   const params = req.params;
   //component teardown behavior here. Undo any setup done in the setup service
-  resp.success('Success');
+  resp.success('');
 }

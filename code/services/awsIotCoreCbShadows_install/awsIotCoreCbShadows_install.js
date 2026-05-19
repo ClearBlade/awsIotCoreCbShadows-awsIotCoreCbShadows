@@ -18,5 +18,5 @@ function awsIotCoreCbShadows_install(req, resp) {
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
   //component install behavior here. Initialize an instance of the component for use
-  resp.success('Success');
+  resp.success('');
 }

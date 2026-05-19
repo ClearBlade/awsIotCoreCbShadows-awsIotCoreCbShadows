@@ -18,5 +18,5 @@ function awsIotCoreCbShadows_uninstall(req, resp) {
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
   //component uninstall behavior here, undo any steps done in the install service
-  resp.success('Success');
+  resp.success('');
 }

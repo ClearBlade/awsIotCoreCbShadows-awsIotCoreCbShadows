@@ -18,5 +18,5 @@ function awsIotCoreCbShadows_disable(req, resp) {
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
   //component disable behavior here. Disable the component resources
-  resp.success('Success');
+  resp.success('');
 }

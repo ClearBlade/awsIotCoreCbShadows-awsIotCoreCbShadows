@@ -18,5 +18,5 @@ function awsIotCoreCbShadows_update(req, resp) {
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
   //component update behavior here. Allow the user to update an instance of the component
-  resp.success('Success');
+  resp.success('');
 }

@@ -18,5 +18,5 @@ function awsIotCoreCbShadows_enable(req, resp) {
   const mfe_settings = params.mfe_settings;
   console.log('mfe_settings: ', mfe_settings);
   //component enable behavior here. Enable the component resources
-  resp.success('Success');
+  resp.success('');
 }
