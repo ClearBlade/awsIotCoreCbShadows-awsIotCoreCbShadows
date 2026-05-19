@@ -1,0 +1,7 @@
+{
+    "api": null,
+    "dependencies": "",
+    "description": "Shadow CRUD and response builders for awsIotCoreCbShadows collection",
+    "name": "awsIotCoreCbShadows_lib",
+    "visibility": "system"
+}

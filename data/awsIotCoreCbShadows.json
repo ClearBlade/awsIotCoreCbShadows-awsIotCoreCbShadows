@@ -1,0 +1,55 @@
+{
+    "indexes": {
+        "Total": 0,
+        "Data": []
+    },
+    "items": [],
+    "name": "awsIotCoreCbShadows",
+    "schema": [
+        {
+            "ColumnName": "item_id",
+            "ColumnType": "uuid",
+            "PK": true
+        },
+        {
+            "ColumnName": "thing_name",
+            "ColumnType": "string",
+            "PK": false
+        },
+        {
+            "ColumnName": "name",
+            "ColumnType": "string",
+            "PK": false
+        },
+        {
+            "ColumnName": "reported_state",
+            "ColumnType": "jsonb",
+            "PK": false
+        },
+        {
+            "ColumnName": "desired_state",
+            "ColumnType": "jsonb",
+            "PK": false
+        },
+        {
+            "ColumnName": "reported_metadata",
+            "ColumnType": "jsonb",
+            "PK": false
+        },
+        {
+            "ColumnName": "desired_metadata",
+            "ColumnType": "jsonb",
+            "PK": false
+        },
+        {
+            "ColumnName": "last_updated",
+            "ColumnType": "string",
+            "PK": false
+        },
+        {
+            "ColumnName": "version",
+            "ColumnType": "int",
+            "PK": false
+        }
+    ]
+}
