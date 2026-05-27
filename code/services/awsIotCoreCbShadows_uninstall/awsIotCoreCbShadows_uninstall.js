@@ -1,22 +1,17 @@
 /**
  * Type: Micro Service
- * Description: Uninstall action service for uninstalling the IA entities 
- * Runs as: IA User
+ * Description: Uninstall hook fired by admin's UNLOAD before template's removeIPM deletes the imported files. Use it to release whatever the install hook allocated. Replaces both the old `_uninstall` (per-instance) and `_teardown` (system-level) hooks since each catalog component is a singleton per registry.
+ * Runs as: edgeiotcoresystemcreator@clearblade.com (dev-level auth)
+ * Optional: admin treats a missing hook service as a no-op.
+ *
  * @param {CbServer.BasicReq} req
- * @param {string} req.systemKey
- * @param {string} req.systemSecret
- * @param {string} req.userEmail
- * @param {string} req.userid
- * @param {string} req.userToken
- * @param {boolean} req.isLogging
+ * @param {{ component_id: string; settings: Record<string, unknown> }} req.params
  * @param {CbServer.Resp} resp
  */
 
 function awsIotCoreCbShadows_uninstall(req, resp) {
-  /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
-  const params = req.params;
-  const mfe_settings = params.mfe_settings;
-  console.log('mfe_settings: ', mfe_settings);
-  //component uninstall behavior here, undo any steps done in the install service
+  const { component_id, settings } = req.params;
+  console.log('uninstall', component_id, settings);
+  // Uninstall behavior here. Undo whatever install set up.
   resp.success('');
 }

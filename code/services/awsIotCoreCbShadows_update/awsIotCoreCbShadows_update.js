@@ -1,22 +1,17 @@
 /**
  * Type: Micro Service
- * Description: Update action service for updating the IA entities 
- * Runs as: IA User
+ * Description: Update hook fired by admin's `update` endpoint when the registry's `components` row settings change.
+ * Runs as: edgeiotcoresystemcreator@clearblade.com (dev-level auth)
+ * Optional: admin treats a missing hook service as a no-op.
+ *
  * @param {CbServer.BasicReq} req
- * @param {string} req.systemKey
- * @param {string} req.systemSecret
- * @param {string} req.userEmail
- * @param {string} req.userid
- * @param {string} req.userToken
- * @param {boolean} req.isLogging
+ * @param {{ component_id: string; settings: Record<string, unknown> }} req.params
  * @param {CbServer.Resp} resp
  */
 
 function awsIotCoreCbShadows_update(req, resp) {
-  /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
-  const params = req.params;
-  const mfe_settings = params.mfe_settings;
-  console.log('mfe_settings: ', mfe_settings);
-  //component update behavior here. Allow the user to update an instance of the component
+  const { component_id, settings } = req.params;
+  console.log('update', component_id, settings);
+  // Update behavior here. Apply the new settings.
   resp.success('');
 }

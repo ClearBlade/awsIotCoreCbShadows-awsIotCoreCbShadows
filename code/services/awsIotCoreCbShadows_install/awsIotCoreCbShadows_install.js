@@ -1,22 +1,17 @@
 /**
  * Type: Micro Service
- * Description: Install action service for installing the IA entities 
- * Runs as: IA User
+ * Description: Install hook fired by template's loadIPM after the component's code lands on the registry. Replaces both the old `_setup` (system-level) and old `_install` (per-instance) hooks since each catalog component is now a singleton per registry — one row, one install call.
+ * Runs as: edgeiotcoresystemcreator@clearblade.com (dev-level auth)
+ * Optional: admin treats a missing hook service as a no-op.
+ *
  * @param {CbServer.BasicReq} req
- * @param {string} req.systemKey
- * @param {string} req.systemSecret
- * @param {string} req.userEmail
- * @param {string} req.userid
- * @param {string} req.userToken
- * @param {boolean} req.isLogging
+ * @param {{ component_id: string; settings: Record<string, unknown> }} req.params
  * @param {CbServer.Resp} resp
  */
 
 function awsIotCoreCbShadows_install(req, resp) {
-  /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
-  const params = req.params;
-  const mfe_settings = params.mfe_settings;
-  console.log('mfe_settings: ', mfe_settings);
-  //component install behavior here. Initialize an instance of the component for use
+  const { component_id, settings } = req.params;
+  console.log('install', component_id, settings);
+  // Install behavior here: create secrets, open external connections, seed collections, etc.
   resp.success('');
 }

@@ -1,22 +1,17 @@
 /**
  * Type: Micro Service
- * Description: Enable action service for enabling the IA entities 
- * Runs as: IA User
+ * Description: Enable hook fired by admin's `enable` endpoint when the registry's `components` row flips enabled=true.
+ * Runs as: edgeiotcoresystemcreator@clearblade.com (dev-level auth)
+ * Optional: admin treats a missing hook service as a no-op.
+ *
  * @param {CbServer.BasicReq} req
- * @param {string} req.systemKey
- * @param {string} req.systemSecret
- * @param {string} req.userEmail
- * @param {string} req.userid
- * @param {string} req.userToken
- * @param {boolean} req.isLogging
+ * @param {{ component_id: string; settings: Record<string, unknown> }} req.params
  * @param {CbServer.Resp} resp
  */
 
 function awsIotCoreCbShadows_enable(req, resp) {
-  /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
-  const params = req.params;
-  const mfe_settings = params.mfe_settings;
-  console.log('mfe_settings: ', mfe_settings);
-  //component enable behavior here. Enable the component resources
+  const { component_id, settings } = req.params;
+  console.log('enable', component_id, settings);
+  // Enable behavior here. Resume whatever disable paused.
   resp.success('');
 }

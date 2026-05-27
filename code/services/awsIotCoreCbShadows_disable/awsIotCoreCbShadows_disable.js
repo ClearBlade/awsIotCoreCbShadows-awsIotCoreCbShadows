@@ -1,22 +1,17 @@
 /**
  * Type: Micro Service
- * Description: Disable action service for disabling the IA entities 
- * Runs as: IA User
+ * Description: Disable hook fired by admin's `disable` endpoint when the registry's `components` row flips enabled=false.
+ * Runs as: edgeiotcoresystemcreator@clearblade.com (dev-level auth)
+ * Optional: admin treats a missing hook service as a no-op.
+ *
  * @param {CbServer.BasicReq} req
- * @param {string} req.systemKey
- * @param {string} req.systemSecret
- * @param {string} req.userEmail
- * @param {string} req.userid
- * @param {string} req.userToken
- * @param {boolean} req.isLogging
+ * @param {{ component_id: string; settings: Record<string, unknown> }} req.params
  * @param {CbServer.Resp} resp
  */
 
 function awsIotCoreCbShadows_disable(req, resp) {
-  /** @type {entity_id: string, component_id: string, mfe_settings: Record<string, unknown>} */
-  const params = req.params;
-  const mfe_settings = params.mfe_settings;
-  console.log('mfe_settings: ', mfe_settings);
-  //component disable behavior here. Disable the component resources
+  const { component_id, settings } = req.params;
+  console.log('disable', component_id, settings);
+  // Disable behavior here. Pause whatever the component does without removing its resources.
   resp.success('');
 }
