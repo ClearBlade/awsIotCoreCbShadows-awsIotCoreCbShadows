@@ -1,160 +1,137 @@
 # Migrating awsIotCoreCbShadows to the new iotcore standards
 
-This branch (`sasa-refactored`) shows the new layout. Diff against `main` for
-the exact shape of the changes.
+This branch (`sasa-refactor`) shows the current layout. Diff against `main`
+for the exact shape of the changes.
 
 ## What's new (must do)
 
-1. **Add `manifest.json` at the repo root.** Tells the iotcore importer
-   which directories in the repo to copy and where they should land inside
-   the registry's template system.
+1. **Add `component.json` at the repo root.** Single source of truth the
+   iotcore importer reads to decide what files to ship and what runtime
+   wiring the component needs.
    - Shape:
      ```json
      {
-       "manifest_version": "1.0",
+       "manifestVersion": "1.0",
+       "id": "awsIotCoreCbShadows",
+       "name": "AWS IoT Core Shadow Sync",
+       "type": "external",
+       "owner": "ClearBlade",
+       "description": "...",
+       "componentVersion": "1.0.0",
        "imports": [
-         { "source": "code", "destination": "code" }
+         "code/services/awsIotCoreCbShadows*/**",
+         "code/libraries/aws_shadow_lib/**",
+         "data/awsIotCoreCbShadows.json",
+         "roles/**"
        ],
-       "shared_imports": []
+       "secrets": [
+         { "key": "aws_access_key_id", "label": "AWS Access Key ID", "required": true }
+       ]
      }
      ```
-   - Each entry: `{ source, destination }`. `source` = a path inside **this
-     repo** (free-form). `destination` = where it lands in the **template
-     system** and **must** use a recognized system-layout folder name (see
-     the "Understanding the manifest" section at the bottom of this file).
-   - `imports` is required (can be empty). `shared_imports` is for dirs
-     shared with sibling components in a monorepo; can be omitted for
-     single-component repos.
-   - No leading `/`, no `..` segments.
+   - **`imports` is a list of glob strings**, gitignore-style (supports `**`,
+     `*`, `?`, `{a,b}` alternation, `!` negation, last-match-wins). Each
+     glob's *fixed prefix* (the path before any wildcard) must exist
+     somewhere in the repo or cb_console fails the LOAD.
+   - No `shared_imports`. No `{source, destination}` pairs. Paths now match
+     system-layout folders directly (`code/services/...`, `data/...`, etc).
    - The master catalog stores the path to this file on
      **`Components_Versions_Iot.manifest_path`** — per release, not per
-     component, so the manifest can move between releases.
+     component.
 
-2. **Lifecycle service names stay `<component_id>_<action>`.** This repo
-   already uses `awsIotCoreCbShadows_<action>` — no rename needed. The
-   important point: there's no separate `prefix` concept anymore. The
-   component's id is the only thing in the service name.
+2. **Component id is the only prefix.** Every installable file name must
+   begin with the component id so two components on the same registry can't
+   clash. This repo already follows it (`awsIotCoreCbShadows`,
+   `awsIotCoreCbShadows_install`, `aws_shadow_lib` excepted as a private
+   helper library).
 
-3. **Updated hook body shape.**
-   - Old: `{ entity_id, component_id, mfe_settings }`
-   - New: `{ component_id, settings }`
-   - `entity_id` is gone. `mfe_settings` is renamed to `settings`. All
-     hook bodies in this branch are updated.
+3. **Hook body shape: `{ component_id, settings }`.** All five hooks read
+   these. `entity_id` and `mfe_settings` are gone.
 
-4. **Update the master catalog rows.** Each `Components_Versions_Iot` row
-   (one per release) for `awsIotCoreCbShadows` needs a `manifest_path` value
-   (e.g. `"manifest.json"`). manifest_path lives on the version row, not on
-   `Components_Iot`.
+4. **Runtime secrets via the `secrets` block.** Declare every external
+   credential the component needs (AWS keys, API tokens, etc). At install
+   time the operator picks an already-uploaded secret from their project for
+   each declared slot; admin pushes the value to the registry as a system
+   Secret named `component_<id>_<slot>` before firing the install hook.
+   Required-but-unmapped slots block the install.
+   - This component declares `aws_access_key_id`, `aws_secret_access_key`,
+     `aws_region`, all required.
+   - `awsIotCoreCbShadows_install` reads those Secrets and fails the install
+     if any are missing — a guard for misconfigured registries.
 
-## What's gone (deleted from this branch)
+5. **Update master catalog rows.** Each `Components_Versions_Iot` row needs
+   `manifest_path` = `"component.json"`.
 
-1. **`awsIotCoreCbShadows_setup` service** — admin no longer fires it.
-   Anything system-level it would have done should go into
-   `awsIotCoreCbShadows_install`.
+## What's gone
 
-2. **`awsIotCoreCbShadows_teardown` service** — same. Fold its logic into
-   `awsIotCoreCbShadows_uninstall`.
+- `manifest.json` (renamed → `component.json`, new shape)
+- `manifest_version` (now `manifestVersion`)
+- `shared_imports` field
+- `{ source, destination }` import pairs (now glob strings)
+- `awsIotCoreCbShadows_setup` / `_teardown` services (folded into install /
+  uninstall)
+- `prefix`, `system_component_id`, `entity_id` on per-registry rows
+- Hard `code/`/`data/` layout requirement
 
-3. **`prefix` field on per-registry `components` rows** — admin doesn't
-   read or write it.
+## What's still optional
 
-4. **`system_component_id` field on per-registry `components` rows** —
-   gone. Each catalog component is a singleton per registry, so the row's
-   `id` already identifies the component.
-
-5. **`entity_id` on hook bodies** — gone with the kind layer.
-
-## What's no longer enforced
-
-1. **Repo-root layout convention (`code/` / `data/` / etc).** The manifest
-   decides everything. Put files wherever and map them where they need to
-   land. This repo keeps the standard layout because it's the simple case.
-
-2. **`_setup` / `_teardown` required.** Both gone.
-
-3. **All five remaining hooks required.** Optional now — admin treats a
-   missing hook service as a no-op. Ship only the hooks the component
-   actually uses. This branch keeps all five since they're already here
-   and useful as templates.
-
-4. **Slug-pattern validation on user-chosen ids.** Each catalog component
-   is a singleton per registry. The row id is the catalog id; admin only
-   re-validates against master enablement.
+- All five lifecycle hooks. Admin treats a missing hook service as a no-op.
+  This repo keeps the full set as templates.
 
 ## MFE note
 
-If/when shadows wants to surface a nav-menu page, set the master
-`Components_Mfes_Iot` row's `ui_injection_id` to the reserved value
-`'page'`. That's the only signal the iotcore UI uses to render a nav
-entry now. Currently shadows is backend-only, so no MFE row → no UI
-surface → renders as a "no config" install on the registry's Components
-tab.
+If shadows ever ships a nav-menu page, add an entry to the manifest's
+`mfes` array with `ui_injection_id: "page"`. That's the reserved slot the
+iotcore UI renders in the DetailMenu. Currently shadows is backend-only.
 
 ## Quick checklist applied on this branch
 
-- [x] Added `manifest.json` at repo root.
-- [x] Removed `awsIotCoreCbShadows_setup` + `awsIotCoreCbShadows_teardown` dirs.
-- [x] Updated all five remaining hook bodies to read
-      `req.params.component_id` + `req.params.settings`. Dropped all reads
-      of `mfe_settings` and `entity_id`.
+- [x] Renamed `manifest.json` → `component.json`, new shape.
+- [x] Added `id`, `name`, `type`, `componentVersion`, glob `imports`,
+      `secrets` declaration.
+- [x] Updated `awsIotCoreCbShadows_install` to read pushed secrets via
+      `component_<id>_<slot>` and fail when missing.
 
 Still to do outside this branch:
 
-- [ ] Set `manifest_path` to `manifest.json` on each `Components_Versions_Iot`
-      row for `awsIotCoreCbShadows`.
-- [ ] Tag a new release so the catalog endpoint picks it up.
+- [ ] Set `manifest_path = "component.json"` on each
+      `Components_Versions_Iot` row for `awsIotCoreCbShadows`.
+- [ ] Tag a release so iotcore's catalog endpoint picks it up.
 
-## Understanding the manifest
+## Understanding `imports` globs
 
-**What it is.** Think of the manifest as a *packing list with relabeling
-instructions*. A ClearBlade system has a fixed folder layout (`code/`,
-`data/`, `roles/`, …) and the platform importer only knows how to read that
-layout. Your component's files can live anywhere in your repo. The manifest
-is the translation layer: for each folder, it says "take what's at this path
-in my repo, and treat it as if it lived at this path in the system."
+The importer walks each glob in order against the repo tree. Matched files
+are copied into a clean system-layout folder, then handed to cb_console.
 
-**`source` is free.** Any path inside the repo. No required layout on the
-source side.
+- Paths land where they match — `code/services/foo/foo.js` in the repo
+  becomes `code/services/foo/foo.js` in the registry's template system.
+- The **fixed prefix** of every include glob must exist in the repo. For
+  `code/services/awsIotCoreCbShadows*/**` the prefix is `code/services/`;
+  if that folder is missing, the LOAD aborts with a clear error rather than
+  silently shipping nothing.
+- Recognized destinations the platform actually wires up: `code/services`,
+  `code/libraries`, `data`, `roles`, `users`, `devices`, `edges`,
+  `portals`, `adapters`, `bucket-sets`, `deployments`, `shared-caches`,
+  `message-type-triggers`, `message-history-storage`. Files matched into an
+  unrecognized destination are copied but never imported.
 
-**`destination` is constrained.** It must be a folder the platform importer
-recognizes, or the files silently won't import. Recognized destinations:
+## Understanding `secrets`
 
-| Destination | What lands there |
-|-------------|------------------|
-| `code/services` | microservices |
-| `code/libraries` | shared code libraries |
-| `data` | collections (each is a subfolder with a `schema.json`) |
-| `roles` | custom roles |
-| `users` | users |
-| `devices` | devices |
-| `edges` | edges |
-| `portals` | portals |
-| `adapters` | adapters |
-| `bucket-sets` | bucket sets |
-| `deployments` | deployments |
-| `shared-caches` | shared caches |
-| `message-type-triggers` | message-type triggers |
-| `message-history-storage` | message history storage config |
+Declared in `component.json`; **values never live in the repo**. Flow:
 
-You only declare the categories the component actually ships. No requirement
-to include `code` + `data` + `roles` together.
+1. Operator uploads secret values once per project on the IoTCoreAdmin
+   "Uploaded Secrets" screen. Each upload becomes an admin Secret + a row
+   in `uploaded_secrets`.
+2. When installing this component on a registry, the Add dialog renders a
+   dropdown for each declared slot. Required slots must be mapped before
+   the Add button enables.
+3. Admin reads the mapped admin Secret, calls the registry's
+   `setComponentSecret` template service, which stores it on the
+   registry's system as `component_<id>_<slot>`. A row is written to
+   `component_secret_mappings` for rotation.
+4. The install hook runs. It can read those Secrets directly.
+5. On UNLOAD, admin calls `deleteComponentSecret` per slot and clears the
+   mapping rows.
 
-**Path rules + the two ways to get it wrong:**
-
-- Both `source` and `destination` must match
-  `^[a-zA-Z0-9_.-]+(\/[a-zA-Z0-9_.-]+)*$` — no leading `/`, no `..`
-  segments. Enforced by admin and again by the cb_console importer.
-- **Missing source = hard failure.** If a `source` path doesn't exist in the
-  repo at that release's tag, the import errors (`source path not found`) and
-  the whole LOAD fails. Only list folders that actually exist. (This repo's
-  `manifest.json` lists every folder because it's a cb-cli export and they
-  all physically exist; trim it if you remove any.)
-- **Unrecognized destination = silent no-op.** Map files to a destination not
-  in the table (e.g. `mystuff/foo`) and the copy succeeds but the importer
-  never looks there — nothing gets created, no error.
-
-**`imports` vs `shared_imports`:** `imports` are folders this component owns.
-`shared_imports` are folders shared with sibling components in the same
-monorepo; admin ref-counts them so a shared folder only comes down on UNLOAD
-when no remaining sibling still declares it. This repo is single-component,
-so `shared_imports` is empty.
+Rotation: re-upload, repoint mappings, admin re-pushes to every registry
+that uses that uploaded secret.
