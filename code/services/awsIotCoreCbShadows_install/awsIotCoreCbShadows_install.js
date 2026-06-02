@@ -10,9 +10,12 @@
  */
 
 function awsIotCoreCbShadows_install(req, resp) {
-  const { component_id, settings } = req.params;
-  const secretName = function (slot) { return 'component_' + component_id + '_' + slot; };
-  const cb = ClearBladeAsync;
+  var component_id = req.params.component_id;
+  var settings = req.params.settings;
+  var secretName = function (slot) {
+    return 'component_' + component_id + '_' + slot;
+  };
+  var cb = ClearBladeAsync;
 
   Promise.all([
     cb.Secret().read(secretName('aws_access_key_id')),
@@ -24,6 +27,6 @@ function awsIotCoreCbShadows_install(req, resp) {
       resp.success('');
     })
     .catch(function (err) {
-      resp.error('install failed: declared secret missing on registry: ' + err.message);
+      resp.error('install failed: declared secret missing on registry: ' + (err && err.message ? err.message : err));
     });
 }
